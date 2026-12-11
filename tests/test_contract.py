@@ -19,6 +19,12 @@ def test_one_query_per_response_type(expected_type, query):
     assert chat(query).type == expected_type
 
 
+@pytest.mark.parametrize("option", ["Sick leave", "Casual leave", "Work from home", "Head office", "Field / branch"])
+def test_clarification_options_lead_to_answers(option):
+    res = chat(option)
+    assert res.type == "answer" and len(res.citations) >= 1
+
+
 def test_answer_has_two_fully_populated_citations():
     res = chat("How many sick leaves do I get?")
     assert len(res.citations) == 2

@@ -78,6 +78,28 @@ CARRY_FORWARD = Citation(
     snippet="Up to 10 days of earned leave can be carried forward to the next calendar year.",
     source_path="data/policies/leave_policy.pdf",
 )
+CASUAL_LEAVE = Citation(
+    chunk_id="leave-v3-4.3.1",
+    doc_title="Leave Policy",
+    doc_version="3.0",
+    section_path=["Leave Policy", "Casual Leave", "Entitlement"],
+    clause_id="4.3.1",
+    page_start=8,
+    page_end=8,
+    snippet="Every employee is entitled to 8 days of casual leave per calendar year, up to 2 days at a time.",
+    source_path="data/policies/leave_policy.pdf",
+)
+WFH_POLICY = Citation(
+    chunk_id="wfh-v1-2.1",
+    doc_title="Work From Home Policy",
+    doc_version="1.0",
+    section_path=["Work From Home Policy", "Eligibility"],
+    clause_id="2.1",
+    page_start=2,
+    page_end=2,
+    snippet="Eligible employees may work from home up to 2 days per week with manager approval.",
+    source_path="data/policies/wfh_policy.pdf",
+)
 NOTICE_CURRENT = Citation(
     chunk_id="hr-v4-9.1",
     doc_title="Employee Handbook",
@@ -213,6 +235,28 @@ def reply(req: ChatRequest) -> ChatResponse:
                 "A medical certificate is required if you are away for more than 3 consecutive days."
             ),
             citations=[SICK_ELIGIBILITY, SICK_CERTIFICATE],
+            confidence="high",
+        )
+
+    if _has(r"\bcasual\b", q):
+        return ChatResponse(
+            type="answer",
+            message="You get 8 days of casual leave per calendar year, up to 2 days at a time.",
+            citations=[CASUAL_LEAVE],
+            confidence="high",
+        )
+    if _has(r"\bwork from home\b|\bwfh\b", q):
+        return ChatResponse(
+            type="answer",
+            message="Eligible employees may work from home up to 2 days per week with manager approval.",
+            citations=[WFH_POLICY],
+            confidence="high",
+        )
+    if _has(r"^\s*(head office|field\s*/\s*branch)\s*$", q):
+        return ChatResponse(
+            type="answer",
+            message=f"For {q.strip()} employees, up to 10 days of earned leave can be carried forward to the next year.",
+            citations=[CARRY_FORWARD],
             confidence="high",
         )
 
